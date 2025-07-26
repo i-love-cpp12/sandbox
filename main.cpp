@@ -6,7 +6,7 @@ int main()
 	Aplication app(1000, 700, "sandbox", 5);
 	while (!WindowShouldClose())
 	{
-		app.update();
+		app.update();	
 		app.draw();
 	}
 	return 0;

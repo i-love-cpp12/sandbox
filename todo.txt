@@ -1,0 +1,2 @@
+- Add other soils
+- Figure how to integrate other functions like burn some matirials or material dencity
