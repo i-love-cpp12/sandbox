@@ -19,6 +19,12 @@ class Particle
 		Color color;
 };
 
+class Soil_particle : public Particle
+{
+	public:
+		virtual my::Vector2<int> getNewPosition(int x, int y, const Grid& grid) const;
+};
+
 class Rock_particle : public Particle
 {
 	public:
@@ -27,11 +33,10 @@ class Rock_particle : public Particle
 		Color getRandomColor() const override;
 };
 
-class Sand_particle : public Particle
+class Sand_particle : public Soil_particle
 {
 	public:
 		Sand_particle();
-		my::Vector2<int> getNewPosition(int x, int y, const Grid& grid) const override;
 	private:
 		Color getRandomColor() const override;
 };
