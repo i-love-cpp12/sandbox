@@ -7,13 +7,7 @@
 class Simulation
 {
 	public:
-		enum Particle_num
-		{
-			rock,
-			water,
-			sand
-		};
-		// using end = Particle_num::sand;
+		using ParticleType = Particle::ParticleType;
 		Simulation(int width, int heigth, int CELL_SIZE, int SPEED);
 		Simulation(const Simulation&) = delete;
 		Simulation& operator=(const Simulation&) = delete;
@@ -26,6 +20,6 @@ class Simulation
 		const int rows, columns;
 		const int CELL_SIZE;
 		const int SPEED;
-		Particle_num selected_particle;
+		ParticleType selected_particle;
 		std::vector<std::vector<std::unique_ptr<Particle>>> grid;
 };

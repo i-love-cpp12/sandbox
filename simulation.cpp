@@ -1,7 +1,7 @@
 #include "simulation.hpp"
 
 Simulation::Simulation(int width, int height, int CELL_SIZE, int SPEED):
-	rows(height / CELL_SIZE), columns(width / CELL_SIZE), CELL_SIZE(CELL_SIZE), SPEED(SPEED), selected_particle(Particle_num::rock)
+	rows(height / CELL_SIZE), columns(width / CELL_SIZE), CELL_SIZE(CELL_SIZE), SPEED(SPEED), selected_particle(ParticleType::rock)
 {
 	grid.resize(rows);
 	for(auto& row : grid) row.resize(columns);
@@ -14,11 +14,11 @@ Simulation::Simulation(int width, int height, int CELL_SIZE, int SPEED):
 void Simulation::update()
 {
 	my::Vector2<int> hovered_cell = { int(GetMouseX() / CELL_SIZE), int(GetMouseY() / CELL_SIZE) };
-	if (IsKeyPressed(KEY_RIGHT)) selected_particle = static_cast<Particle_num>(selected_particle + 1);
-	if (IsKeyPressed(KEY_LEFT)) selected_particle = static_cast<Particle_num>(selected_particle - 1);
+	if (IsKeyPressed(KEY_RIGHT)) selected_particle = static_cast<ParticleType>(selected_particle + 1);
+	if (IsKeyPressed(KEY_LEFT)) selected_particle = static_cast<ParticleType>(selected_particle - 1);
 
-	if (selected_particle > Particle_num::sand) selected_particle = Particle_num::sand;
-	if (selected_particle < 0) selected_particle = static_cast<Particle_num>(0);
+	if (selected_particle > ParticleType::sand) selected_particle = ParticleType::sand;
+	if (selected_particle < 0) selected_particle = static_cast<ParticleType>(0);
 
 	if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
 	{
@@ -27,21 +27,26 @@ void Simulation::update()
 			std::unique_ptr<Particle> particle;
 			switch (selected_particle)
 			{
-				case Particle_num::rock:
-				particle = std::make_unique<Rock_particle>();
+				case ParticleType::rock:
+					particle = std::make_unique<Rock_particle>();
 				break;
 
-				case Particle_num::water:
-				particle = std::make_unique<Water_particle>();
+				case ParticleType::water:
+					particle = std::make_unique<Water_particle>();
 				break;
 				
-				case Particle_num::sand:
+				case ParticleType::sand:
 					particle = std::make_unique<Sand_particle>();
 				break;
 			}
-
-			set_cell(hovered_cell.x, hovered_cell.y, std::move(particle));
-			//std::cout << "placed at: x: "<<hovered_cell.x<<" y: "<<hovered_cell.y<< '\n';
+			if(
+				in_bounds(hovered_cell.x, hovered_cell.y) &&
+				!grid[hovered_cell.y][hovered_cell.x] ||
+				grid[hovered_cell.y][hovered_cell.x]->getType() != particle->getType()
+			)
+			{
+				set_cell(hovered_cell.x, hovered_cell.y, std::move(particle));
+			}
 		}
 	}
 	for (int row = rows - 2; row >= 0; row--)
@@ -90,7 +95,7 @@ void Simulation::draw() const
 			{
 				//std::cout << "drawed\n";
 				//DrawRectangle(col * CELL_SIZE, row * CELL_SIZE, CELL_SIZE, CELL_SIZE, GRAY);
-				DrawRectangle(col * CELL_SIZE, row * CELL_SIZE, CELL_SIZE, CELL_SIZE, grid[row][col]->get_color());
+				DrawRectangle(col * CELL_SIZE, row * CELL_SIZE, CELL_SIZE, CELL_SIZE, grid[row][col]->getColor());
 			}
 		}
 	}

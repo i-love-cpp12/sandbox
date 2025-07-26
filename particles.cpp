@@ -1,18 +1,23 @@
 #include"particles.hpp"
 
-Particle::Particle()
+Particle::Particle(const ParticleType &type): type(type)
 {
 }
-my::Vector2<int> Particle::getNewPosition(int x, int y, const Grid& grid) const
+
+my::Vector2<int> Particle::getNewPosition(int x, int y, const Grid &grid) const
 {
 	return {x, y};
 }
-bool Particle::isEmpty(size_t x, size_t y, const Grid& grid)
+bool Particle::isEmpty(int x, int y, const Grid& grid)
 {
 	return x >= 0 && x < grid[0].size() && y >= 0 && y < grid.size() && !grid[y][x];
 }
 
-my::Vector2<int> Soil_particle::getNewPosition(int x, int y, const Grid& grid) const
+Soil_particle::Soil_particle(const ParticleType &type): Particle(type)
+{
+}
+
+my::Vector2<int> Soil_particle::getNewPosition(int x, int y, const Grid &grid) const
 {
 	const int height = grid.size();
 	const int width = grid[0].size();
@@ -46,7 +51,7 @@ my::Vector2<int> Soil_particle::getNewPosition(int x, int y, const Grid& grid) c
 	return { x, y };
 }
 
-Rock_particle::Rock_particle(): Particle()
+Rock_particle::Rock_particle(): Particle(rock)
 {
 	color = getRandomColor();
 }
@@ -66,12 +71,12 @@ Color Sand_particle::getRandomColor() const
 	return Color{ r, g, b ,255};
 }
 
-Sand_particle::Sand_particle(): Soil_particle()
+Sand_particle::Sand_particle(): Soil_particle(sand)
 {
 	color = getRandomColor();
 }
 
-Water_particle::Water_particle(): Particle()
+Water_particle::Water_particle(): Particle(water)
 {
 	color = getRandomColor();
 }

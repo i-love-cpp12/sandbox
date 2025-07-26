@@ -9,19 +9,31 @@
 class Particle
 {
 	public:
+		enum ParticleType
+		{
+			rock,
+			water,
+			sand
+		};
+		Particle(const ParticleType& type);
+		virtual ~Particle() = default;
 		using Grid = std::vector<std::vector<std::unique_ptr<Particle>>>;
-		Particle();
-		Color get_color() const { return color; }
+		Color getColor() const { return color; }
+		const ParticleType& getType() const { return type; }
 		virtual my::Vector2<int> getNewPosition(int x, int y, const Grid& grid) const;
-	protected:
+		protected:
 		virtual Color getRandomColor() const = 0;
-		static bool isEmpty(size_t x, size_t y, const Grid& grid);
+		static bool isEmpty(int x, int y, const Grid& grid);
 		Color color;
+	private:
+		Particle::ParticleType type;
 };
 
 class Soil_particle : public Particle
 {
 	public:
+		Soil_particle(const ParticleType& type);
+		virtual ~Soil_particle() = default;
 		virtual my::Vector2<int> getNewPosition(int x, int y, const Grid& grid) const;
 };
 
