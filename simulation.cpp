@@ -3,29 +3,19 @@
 Simulation::Simulation(int width, int height, int CELL_SIZE, int SPEED):
 	rows(height / CELL_SIZE), columns(width / CELL_SIZE), CELL_SIZE(CELL_SIZE), SPEED(SPEED), selected_particle(Particle_num::rock)
 {
-	grid.resize(rows, std::vector<std::shared_ptr<Particle>>(columns, nullptr));
+	grid.resize(rows);
+	for(auto& row : grid) row.resize(columns);
 
 	//if (grid.size() != rows) std::cout << "err row\n";
 	//if (grid[0].size() != columns) std::cout << "err col\n";
 	//if (grid[0][1] != nullptr) std::cout << "not all nullptr\n";
 }
 
-Simulation::~Simulation()
-{
-	for (int row = 0; row < rows; row++)
-	{
-		for (int col = 0; col < columns; col++)
-		{
-			delete_cell(col, row);
-		}
-	}
-}
-
 void Simulation::update()
 {
 	my::Vector2<int> hovered_cell = { int(GetMouseX() / CELL_SIZE), int(GetMouseY() / CELL_SIZE) };
-	if (IsKeyPressed(KEY_RIGHT)) selected_particle = static_cast<Particle_num>((int)selected_particle + 1);
-	if (IsKeyPressed(KEY_LEFT)) selected_particle = static_cast<Particle_num>((int)selected_particle - 1);
+	if (IsKeyPressed(KEY_RIGHT)) selected_particle = static_cast<Particle_num>(selected_particle + 1);
+	if (IsKeyPressed(KEY_LEFT)) selected_particle = static_cast<Particle_num>(selected_particle - 1);
 
 	if (selected_particle > Particle_num::sand) selected_particle = Particle_num::sand;
 	if (selected_particle < 0) selected_particle = static_cast<Particle_num>(0);
@@ -34,20 +24,23 @@ void Simulation::update()
 	{
 		if (in_bounds(hovered_cell.x, hovered_cell.y))
 		{
-			std::shared_ptr<Particle> particle = nullptr;
-
-			switch ((int)selected_particle)
+			std::unique_ptr<Particle> particle;
+			switch (selected_particle)
 			{
-				case (int)Particle_num::sand:
-					particle = std::make_shared<Sand_particle>();
+				case Particle_num::rock:
+				particle = std::make_unique<Rock_particle>();
 				break;
 
-				case (int)Particle_num::rock:
-					particle = std::make_shared<Rock_particle>();
+				case Particle_num::water:
+				particle = std::make_unique<Water_particle>();
+				break;
+				
+				case Particle_num::sand:
+					particle = std::make_unique<Sand_particle>();
 				break;
 			}
 
-			set_cell(hovered_cell.x, hovered_cell.y, particle);
+			set_cell(hovered_cell.x, hovered_cell.y, std::move(particle));
 			//std::cout << "placed at: x: "<<hovered_cell.x<<" y: "<<hovered_cell.y<< '\n';
 		}
 	}
@@ -58,37 +51,28 @@ void Simulation::update()
 
 			if (grid[row][col] != nullptr)
 			{
-				//Color color = grid[row][col]->get_color();
-				//DrawCircle(0, 0, 50, color);
 				my::Vector2<int> new_pos = grid[row][col]->getNewPosition(col, row, grid);
 
 				if ((new_pos.x != col || new_pos.y != row) && in_bounds(new_pos.x, new_pos.y))
 				{
-					set_cell(new_pos.x, new_pos.y, grid[row][col]);
-					delete_cell(col, row);
+					set_cell(new_pos.x, new_pos.y, std::move(grid[row][col]));
 				}
 			}
 		}
 	}
 }
 
-void Simulation::set_cell(int x, int y, std::shared_ptr<Particle> particle)
+void Simulation::set_cell(int x, int y, std::unique_ptr<Particle> particle)
 {
 	if (in_bounds(x, y))
 	{
-		if (grid[y][x]) delete_cell(x, y);
-		grid[y][x] = particle;
-	}
-	else
-	{
-		//delete particle;
-		particle = nullptr;
+		grid[y][x] = std::move(particle);
 	}
 }
 
 void Simulation::delete_cell(int x, int y)
 {
-	if (in_bounds(x, y) && grid[y][x] != nullptr)
+	if (in_bounds(x, y) && grid[y][x])
 	{
 		//Particle* temp = grid[y][x];
 		grid[y][x] = nullptr;

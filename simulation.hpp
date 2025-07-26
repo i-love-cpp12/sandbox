@@ -10,19 +10,22 @@ class Simulation
 		enum Particle_num
 		{
 			rock,
+			water,
 			sand
 		};
+		// using end = Particle_num::sand;
 		Simulation(int width, int heigth, int CELL_SIZE, int SPEED);
-		~Simulation();
+		Simulation(const Simulation&) = delete;
+		Simulation& operator=(const Simulation&) = delete;
 		void update();
-		void set_cell(int x, int y, std::shared_ptr<Particle> particle);
-		void delete_cell(int x, int y);
 		void draw() const;
-	private:
+		private:
+		void set_cell(int x, int y, std::unique_ptr<Particle> particle);
+		void delete_cell(int x, int y);
 		bool in_bounds(int x, int y) const;
 		const int rows, columns;
 		const int CELL_SIZE;
 		const int SPEED;
 		Particle_num selected_particle;
-		std::vector<std::vector<std::shared_ptr<Particle>>> grid;
+		std::vector<std::vector<std::unique_ptr<Particle>>> grid;
 };

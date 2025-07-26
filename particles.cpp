@@ -3,6 +3,14 @@
 Particle::Particle()
 {
 }
+my::Vector2<int> Particle::getNewPosition(int x, int y, const Grid& grid) const
+{
+	return {x, y};
+}
+bool Particle::isEmpty(size_t x, size_t y, const Grid& grid)
+{
+	return x >= 0 && x < grid[0].size() && y >= 0 && y < grid.size() && !grid[y][x];
+}
 
 Rock_particle::Rock_particle(): Particle()
 {
@@ -14,11 +22,6 @@ Color Rock_particle::getRandomColor() const
 	unsigned char color_num = GetRandomValue(28, 80);
 	//std::cout << "color: " << (int)color_num << '\n';
 	return Color{ color_num, color_num, color_num, 255};
-}
-
-my::Vector2<int> Rock_particle::getNewPosition(int x, int y, std::vector<std::vector<std::shared_ptr<Particle>>>& grid) const
-{
-	return {x, y};
 }
 
 Color Sand_particle::getRandomColor() const
@@ -34,20 +37,18 @@ Sand_particle::Sand_particle(): Particle()
 	color = getRandomColor();
 }
 
-my::Vector2<int> Sand_particle::getNewPosition(int x, int y, std::vector<std::vector<std::shared_ptr<Particle>>>& grid) const
+my::Vector2<int> Sand_particle::getNewPosition(int x, int y, const Grid& grid) const
 {
 	const int height = grid.size();
-	if (!grid[y][x] || y + 1 >= height) return { x , y };
 	const int width = grid[0].size();
+	if (y >= height - 1) return { x , height - 1 };
 
-	if (y + 1 >= height)
-		return {x, y};
-
-	if (!grid[y + 1][x])//if down blobk is nullptr
+	if (isEmpty(x, y + 1, grid))//if down block is nullptr
 	{
 		return{ x, y + 1 };
 	}
-	if (x + 1 < width && !grid[y + 1][x + 1] && x - 1 >= 0 && !grid[y + 1][x - 1])//if both left and right down block are empty
+	if (isEmpty(x + 1, y, grid) && isEmpty(x - 1, y, grid) && isEmpty(x + 1, y + 1, grid) && isEmpty(x - 1, y + 1, grid))
+		//if both left and right down block are empty
 	{
 		if (GetRandomValue(0, 1))//random choose one
 		{
@@ -59,14 +60,60 @@ my::Vector2<int> Sand_particle::getNewPosition(int x, int y, std::vector<std::ve
 		}
 	}
 	
-	if (x + 1 < width && !grid[y + 1][x + 1] && !grid[y][x + 1])//if left is nullptr
+	if (isEmpty(x + 1, y, grid) && isEmpty(x + 1, y + 1, grid))//if right is nullptr
 	{
 		return { x + 1, y + 1 };
 	}
-	if (x - 1 >= 0 && !grid[y + 1][x - 1] && !grid[y][x - 1])//if right is nullptr
+	if (isEmpty(x - 1, y, grid) && isEmpty(x - 1, y + 1, grid))//if left is nullptr
 	{
 		return { x - 1, y + 1 };
 	}
 	return { x, y };
 }
 
+Water_particle::Water_particle(): Particle()
+{
+	color = getRandomColor();
+}
+
+my::Vector2<int> Water_particle::getNewPosition(int x, int y, const Grid &grid) const
+{
+    const int height = grid.size();
+	const int width = grid[0].size();
+	if (y >= height - 1) return { x , height - 1 };
+
+	if (isEmpty(x, y + 1, grid))//if down block is nullptr
+	{
+		return{ x, y + 1 };
+	}
+	if (isEmpty(x + 1, y, grid) && isEmpty(x - 1, y, grid))
+		//if both left and right blocks are empty
+	{
+		if (GetRandomValue(0, 1))//random choose one
+		{
+			return { x + 1, y };
+		}
+		else
+		{
+			return { x - 1, y };
+		}
+	}
+	
+	if (isEmpty(x + 1, y, grid))//if right is nullptr
+	{
+		return { x + 1, y };
+	}
+	if (isEmpty(x - 1, y, grid))//if left is nullptr
+	{
+		return { x - 1, y };
+	}
+	return { x, y };
+}
+
+Color Water_particle::getRandomColor() const
+{
+    const unsigned char r = 10;
+	const unsigned char g = GetRandomValue(20, 100);
+	const unsigned char b = 232;
+	return Color{ r, g, b ,255};
+}

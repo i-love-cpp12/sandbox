@@ -3,7 +3,7 @@
 
 int main()
 {
-	Aplication app(1000, 700, "sandbox", 120, 5);
+	Aplication app(1000, 700, "sandbox", 5);
 	while (!WindowShouldClose())
 	{
 		app.update();
