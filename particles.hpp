@@ -8,6 +8,17 @@
 class Particle;
 using Grid = std::vector<std::vector<std::unique_ptr<Particle>>>;
 bool isCellEmpty(int x, int y, const Grid& grid);
+
+class ParticlePhysicsPrperties
+{
+	friend Particle;
+		ParticlePhysicsPrperties();
+		Particle::ParticleType type;
+		size_t dencity;
+		size_t speed;
+		size_t burning_level;
+};
+
 class Particle
 {
 	public:
