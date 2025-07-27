@@ -5,7 +5,9 @@
 #include"my.hpp"
 #include<iostream>
 #include<memory>
-
+class Particle;
+using Grid = std::vector<std::vector<std::unique_ptr<Particle>>>;
+bool isCellEmpty(int x, int y, const Grid& grid);
 class Particle
 {
 	public:
@@ -17,13 +19,11 @@ class Particle
 		};
 		Particle(const ParticleType& type);
 		virtual ~Particle() = default;
-		using Grid = std::vector<std::vector<std::unique_ptr<Particle>>>;
 		Color getColor() const { return color; }
 		const ParticleType& getType() const { return type; }
 		virtual my::Vector2<int> getNewPosition(int x, int y, const Grid& grid) const;
 		protected:
 		virtual Color getRandomColor() const = 0;
-		static bool isEmpty(int x, int y, const Grid& grid);
 		Color color;
 	private:
 		Particle::ParticleType type;

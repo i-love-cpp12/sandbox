@@ -1,5 +1,10 @@
 #include"particles.hpp"
 
+bool isCellEmpty(int x, int y, const Grid& grid)
+{
+	return x >= 0 && x < grid[0].size() && y >= 0 && y < grid.size() && !grid[y][x];
+}
+
 Particle::Particle(const ParticleType &type): type(type)
 {
 }
@@ -7,10 +12,6 @@ Particle::Particle(const ParticleType &type): type(type)
 my::Vector2<int> Particle::getNewPosition(int x, int y, const Grid &grid) const
 {
 	return {x, y};
-}
-bool Particle::isEmpty(int x, int y, const Grid& grid)
-{
-	return x >= 0 && x < grid[0].size() && y >= 0 && y < grid.size() && !grid[y][x];
 }
 
 Soil_particle::Soil_particle(const ParticleType &type): Particle(type)
@@ -23,11 +24,11 @@ my::Vector2<int> Soil_particle::getNewPosition(int x, int y, const Grid &grid) c
 	const int width = grid[0].size();
 	if (y >= height - 1) return { x , height - 1 };
 
-	if (isEmpty(x, y + 1, grid))//if down block is nullptr
+	if (isCellEmpty(x, y + 1, grid))//if down block is nullptr
 	{
 		return{ x, y + 1 };
 	}
-	if (isEmpty(x + 1, y, grid) && isEmpty(x - 1, y, grid) && isEmpty(x + 1, y + 1, grid) && isEmpty(x - 1, y + 1, grid))
+	if (isCellEmpty(x + 1, y, grid) && isCellEmpty(x - 1, y, grid) && isCellEmpty(x + 1, y + 1, grid) && isCellEmpty(x - 1, y + 1, grid))
 		//if both left and right down block are empty
 	{
 		if (GetRandomValue(0, 1))//random choose one
@@ -40,11 +41,11 @@ my::Vector2<int> Soil_particle::getNewPosition(int x, int y, const Grid &grid) c
 		}
 	}
 	
-	if (isEmpty(x + 1, y, grid) && isEmpty(x + 1, y + 1, grid))//if right is nullptr
+	if (isCellEmpty(x + 1, y, grid) && isCellEmpty(x + 1, y + 1, grid))//if right is nullptr
 	{
 		return { x + 1, y + 1 };
 	}
-	if (isEmpty(x - 1, y, grid) && isEmpty(x - 1, y + 1, grid))//if left is nullptr
+	if (isCellEmpty(x - 1, y, grid) && isCellEmpty(x - 1, y + 1, grid))//if left is nullptr
 	{
 		return { x - 1, y + 1 };
 	}
@@ -87,11 +88,11 @@ my::Vector2<int> Water_particle::getNewPosition(int x, int y, const Grid &grid) 
 	const int width = grid[0].size();
 	if (y >= height - 1) return { x , height - 1 };
 
-	if (isEmpty(x, y + 1, grid))//if down block is nullptr
+	if (isCellEmpty(x, y + 1, grid))//if down block is nullptr
 	{
 		return{ x, y + 1 };
 	}
-	if (isEmpty(x + 1, y, grid) && isEmpty(x - 1, y, grid))
+	if (isCellEmpty(x + 1, y, grid) && isCellEmpty(x - 1, y, grid))
 		//if both left and right blocks are empty
 	{
 		if (GetRandomValue(0, 1))//random choose one
@@ -104,11 +105,11 @@ my::Vector2<int> Water_particle::getNewPosition(int x, int y, const Grid &grid) 
 		}
 	}
 	
-	if (isEmpty(x + 1, y, grid))//if right is nullptr
+	if (isCellEmpty(x + 1, y, grid))//if right is nullptr
 	{
 		return { x + 1, y };
 	}
-	if (isEmpty(x - 1, y, grid))//if left is nullptr
+	if (isCellEmpty(x - 1, y, grid))//if left is nullptr
 	{
 		return { x - 1, y };
 	}
