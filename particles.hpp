@@ -17,14 +17,15 @@ class Particle
 			water,
 			sand
 		};
-		Particle(const ParticleType& type);
+		Particle(const ParticleType& type, size_t dencity);
 		virtual ~Particle() = default;
 		Color getColor() const { return color; }
 		const ParticleType& getType() const { return type; }
 		virtual my::Vector2<int> getNewPosition(int x, int y, const Grid& grid) const;
-		protected:
+	protected:
 		virtual Color getRandomColor() const = 0;
 		Color color;
+		size_t dencity;
 	private:
 		Particle::ParticleType type;
 };
@@ -34,7 +35,15 @@ class Soil_particle : public Particle
 	public:
 		Soil_particle(const ParticleType& type);
 		virtual ~Soil_particle() = default;
-		virtual my::Vector2<int> getNewPosition(int x, int y, const Grid& grid) const;
+		virtual my::Vector2<int> getNewPosition(int x, int y, const Grid& grid) const override;
+};
+
+class Liquid_particle : public Particle
+{
+	public:
+		Liquid_particle(const ParticleType& type);
+		virtual ~Liquid_particle() = default;
+		virtual my::Vector2<int> getNewPosition(int x, int y, const Grid& grid) const override;
 };
 
 class Rock_particle : public Particle
@@ -52,11 +61,10 @@ class Sand_particle : public Soil_particle
 	private:
 		Color getRandomColor() const override;
 };
-class Water_particle : public Particle
+class Water_particle : public Liquid_particle
 {
 	public:
 		Water_particle();
-		my::Vector2<int> getNewPosition(int x, int y, const Grid& grid) const override;
 	private:
 		Color getRandomColor() const override;
 };

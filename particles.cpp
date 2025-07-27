@@ -5,7 +5,7 @@ bool isCellEmpty(int x, int y, const Grid& grid)
 	return x >= 0 && x < grid[0].size() && y >= 0 && y < grid.size() && !grid[y][x];
 }
 
-Particle::Particle(const ParticleType &type): type(type)
+Particle::Particle(const ParticleType &type, size_t dencity): type(type), dencity(dencity)
 {
 }
 
@@ -14,7 +14,7 @@ my::Vector2<int> Particle::getNewPosition(int x, int y, const Grid &grid) const
 	return {x, y};
 }
 
-Soil_particle::Soil_particle(const ParticleType &type): Particle(type)
+Soil_particle::Soil_particle(const ParticleType &type): Particle(type, 50)
 {
 }
 
@@ -52,37 +52,11 @@ my::Vector2<int> Soil_particle::getNewPosition(int x, int y, const Grid &grid) c
 	return { x, y };
 }
 
-Rock_particle::Rock_particle(): Particle(rock)
+Liquid_particle::Liquid_particle(const ParticleType &type): Particle(type, 20)
 {
-	color = getRandomColor();
 }
 
-Color Rock_particle::getRandomColor() const
-{
-	unsigned char color_num = GetRandomValue(28, 80);
-	//std::cout << "color: " << (int)color_num << '\n';
-	return Color{ color_num, color_num, color_num, 255};
-}
-
-Color Sand_particle::getRandomColor() const
-{
-	const unsigned char r = 232;
-	const unsigned char g = GetRandomValue(170, 217);
-	const unsigned char b = 53;
-	return Color{ r, g, b ,255};
-}
-
-Sand_particle::Sand_particle(): Soil_particle(sand)
-{
-	color = getRandomColor();
-}
-
-Water_particle::Water_particle(): Particle(water)
-{
-	color = getRandomColor();
-}
-
-my::Vector2<int> Water_particle::getNewPosition(int x, int y, const Grid &grid) const
+my::Vector2<int> Liquid_particle::getNewPosition(int x, int y, const Grid &grid) const
 {
     const int height = grid.size();
 	const int width = grid[0].size();
@@ -114,6 +88,36 @@ my::Vector2<int> Water_particle::getNewPosition(int x, int y, const Grid &grid) 
 		return { x - 1, y };
 	}
 	return { x, y };
+}
+
+Rock_particle::Rock_particle(): Particle(rock, 80)
+{
+	color = getRandomColor();
+}
+
+Color Rock_particle::getRandomColor() const
+{
+	unsigned char color_num = GetRandomValue(28, 80);
+	//std::cout << "color: " << (int)color_num << '\n';
+	return Color{ color_num, color_num, color_num, 255};
+}
+
+Color Sand_particle::getRandomColor() const
+{
+	const unsigned char r = 232;
+	const unsigned char g = GetRandomValue(170, 217);
+	const unsigned char b = 53;
+	return Color{ r, g, b ,255};
+}
+
+Sand_particle::Sand_particle(): Soil_particle(sand)
+{
+	color = getRandomColor();
+}
+
+Water_particle::Water_particle(): Liquid_particle(water)
+{
+	color = getRandomColor();
 }
 
 Color Water_particle::getRandomColor() const
