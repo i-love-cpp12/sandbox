@@ -17,6 +17,7 @@ void Aplication::draw() const
 	BeginDrawing();
 		ClearBackground(WHITE);
 		simulation.draw();
+		DrawFPS(10, 10);
 	EndDrawing();
 }
 

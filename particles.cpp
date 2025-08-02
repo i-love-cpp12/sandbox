@@ -1,15 +1,16 @@
 #include"particles.hpp"
+#include"simulation.hpp"
 
-bool isCellEmpty(int x, int y, const Grid& grid)
+bool isCellEmpty(int x, int y, const GridAccess& grid)
 {
-	return x >= 0 && x < grid[0].size() && y >= 0 && y < grid.size() && !grid[y][x];
+	return grid.in_bounds(x, y) && !grid.at(x, y);
 }
 
 Particle::Particle(const ParticleType &type, size_t dencity): type(type), dencity(dencity)
 {
 }
 
-my::Vector2<int> Particle::getNewPosition(int x, int y, const Grid &grid) const
+my::Vector2<int> Particle::getNewPosition(int x, int y, const GridAccess& grid) const
 {
 	return {x, y};
 }
@@ -18,11 +19,9 @@ Soil_particle::Soil_particle(const ParticleType &type): Particle(type, 50)
 {
 }
 
-my::Vector2<int> Soil_particle::getNewPosition(int x, int y, const Grid &grid) const
+my::Vector2<int> Soil_particle::getNewPosition(int x, int y, const GridAccess& grid) const
 {
-	const int height = grid.size();
-	const int width = grid[0].size();
-	if (y >= height - 1) return { x , height - 1 };
+	if (y >= grid.rows - 1) return { x , grid.rows - 1 };
 
 	if (isCellEmpty(x, y + 1, grid))//if down block is nullptr
 	{
@@ -56,11 +55,9 @@ Liquid_particle::Liquid_particle(const ParticleType &type): Particle(type, 20)
 {
 }
 
-my::Vector2<int> Liquid_particle::getNewPosition(int x, int y, const Grid &grid) const
+my::Vector2<int> Liquid_particle::getNewPosition(int x, int y, const GridAccess& grid) const
 {
-    const int height = grid.size();
-	const int width = grid[0].size();
-	if (y >= height - 1) return { x , height - 1 };
+	if (y >= grid.rows - 1) return { x , grid.rows - 1 };
 
 	if (isCellEmpty(x, y + 1, grid))//if down block is nullptr
 	{

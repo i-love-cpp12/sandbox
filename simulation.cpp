@@ -1,11 +1,45 @@
 #include "simulation.hpp"
-
-Simulation::Simulation(int width, int height, int CELL_SIZE, int SPEED):
-	rows(height / CELL_SIZE), columns(width / CELL_SIZE), CELL_SIZE(CELL_SIZE), SPEED(SPEED), selected_particle(ParticleType::rock)
+GridAccess::GridAccess(size_t rows, size_t columns): rows(rows), columns(columns)
 {
 	grid.resize(rows);
 	for(auto& row : grid) row.resize(columns);
+}
+bool GridAccess::in_bounds(int x, int y) const
+{
+	return x >= 0 && x < columns && y >= 0 && y < rows;
+}
+Particle *GridAccess::at(size_t x, size_t y) const
+{
+    if(!in_bounds(x, y)) return nullptr;
+	return grid[y][x].get();
+}
+std::unique_ptr<Particle> GridAccess::take(size_t x, size_t y)
+{
+    if(!in_bounds(x, y)) return nullptr;
+	return std::move(grid[y][x]);
+}
+void GridAccess::set_cell(int x, int y, std::unique_ptr<Particle> particle)
+{
+	if (in_bounds(x, y))
+	{
+		grid[y][x] = std::move(particle);
+	}
+}
 
+void GridAccess::delete_cell(int x, int y)
+{
+	if (in_bounds(x, y) && grid[y][x])
+	{
+		//Particle* temp = grid[y][x];
+		grid[y][x] = nullptr;
+		//delete temp;
+	}
+}
+
+Simulation::Simulation(int width, int height, int CELL_SIZE, int SPEED):
+	gridAccess(height, width), CELL_SIZE(CELL_SIZE), SPEED(SPEED), selected_particle(ParticleType::rock)
+{
+	
 	//if (grid.size() != rows) std::cout << "err row\n";
 	//if (grid[0].size() != columns) std::cout << "err col\n";
 	//if (grid[0][1] != nullptr) std::cout << "not all nullptr\n";
@@ -22,7 +56,7 @@ void Simulation::update()
 
 	if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
 	{
-		if (in_bounds(hovered_cell.x, hovered_cell.y))
+		if (gridAccess.in_bounds(hovered_cell.x, hovered_cell.y))
 		{
 			std::unique_ptr<Particle> particle;
 			switch (selected_particle)
@@ -39,69 +73,51 @@ void Simulation::update()
 					particle = std::make_unique<Sand_particle>();
 				break;
 			}
+			Particle* cell = gridAccess.at(hovered_cell.x, hovered_cell.y);
 			if(
-				in_bounds(hovered_cell.x, hovered_cell.y) &&
-				!grid[hovered_cell.y][hovered_cell.x] ||
-				grid[hovered_cell.y][hovered_cell.x]->getType() != particle->getType()
+				gridAccess.in_bounds(hovered_cell.x, hovered_cell.y) &&
+				!cell ||
+				cell->getType() != particle->getType()
 			)
 			{
-				set_cell(hovered_cell.x, hovered_cell.y, std::move(particle));
+				gridAccess.set_cell(hovered_cell.x, hovered_cell.y, std::move(particle));
 			}
 		}
 	}
-	for (int row = rows - 2; row >= 0; row--)
+	for (int row = gridAccess.rows - 2; row >= 0; row--)
 	{
-		for (int col = 0; col < columns; col++)
+		for (int col = 0; col < gridAccess.columns; col++)
 		{
-
-			if (grid[row][col] != nullptr)
+			Particle* cell = gridAccess.at(col, row);
+			if (cell)
 			{
-				my::Vector2<int> new_pos = grid[row][col]->getNewPosition(col, row, grid);
+				my::Vector2<int> new_pos = cell->getNewPosition(col, row, gridAccess);
 
-				if ((new_pos.x != col || new_pos.y != row) && in_bounds(new_pos.x, new_pos.y))
+				if ((new_pos.x != col || new_pos.y != row) && gridAccess.in_bounds(new_pos.x, new_pos.y))
 				{
-					set_cell(new_pos.x, new_pos.y, std::move(grid[row][col]));
+					gridAccess.set_cell(new_pos.x, new_pos.y, std::move(gridAccess.take(col, row)));
 				}
 			}
 		}
 	}
 }
 
-void Simulation::set_cell(int x, int y, std::unique_ptr<Particle> particle)
-{
-	if (in_bounds(x, y))
-	{
-		grid[y][x] = std::move(particle);
-	}
-}
 
-void Simulation::delete_cell(int x, int y)
-{
-	if (in_bounds(x, y) && grid[y][x])
-	{
-		//Particle* temp = grid[y][x];
-		grid[y][x] = nullptr;
-		//delete temp;
-	}
-}
 
 void Simulation::draw() const
 {
-	for (int row = 0; row < rows; row++)
+	for (size_t row = 0; row < gridAccess.rows; row++)
 	{
-		for (int col = 0; col < columns; col++)
+		for (size_t col = 0; col < gridAccess.columns; col++)
 		{
-			if (grid[row][col])
+			Particle* cell = gridAccess.at(col, row);
+			if (cell)
 			{
 				//std::cout << "drawed\n";
 				//DrawRectangle(col * CELL_SIZE, row * CELL_SIZE, CELL_SIZE, CELL_SIZE, GRAY);
-				DrawRectangle(col * CELL_SIZE, row * CELL_SIZE, CELL_SIZE, CELL_SIZE, grid[row][col]->getColor());
+				DrawRectangle(col * CELL_SIZE, row * CELL_SIZE, CELL_SIZE, CELL_SIZE, cell->getColor());
 			}
 		}
 	}
 }
 
-bool Simulation::in_bounds(int x, int y) const
-{
-	return x >= 0 && x < columns && y >= 0 && y < rows;
-}

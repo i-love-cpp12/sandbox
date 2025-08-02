@@ -1,3 +1,4 @@
 - Add other soils
 - Figure how to integrate other functions like burn some matirials or material dencity
-- add speed warking dencity add update mathod and bool updated  
+- add speed warking dencity add update mathod and bool updated
+- add inter face to acccees grid by particles and pass in update funcs
